@@ -1,0 +1,17 @@
+{
+  "widget": {
+    "outside": "Buiten",
+    "waterInOut": "Water in / uit",
+    "dhw": "DHW",
+    "noData": "Geen gegevens van warmtepomp",
+    "defrosting": "Ontdooien",
+    "heatPumpOff": "Warmtepomp uit",
+    "silentMode": "Stille modus",
+    "cooling": "Koelen",
+    "waterPump": "Waterpomp draait",
+    "compressor": "Compressor draait",
+    "dhwHeating": "DHW verwarmen",
+    "dhwDisinfection": "DHW desinfectie",
+    "backupHeater": "Bijverwarming"
+  }
+}

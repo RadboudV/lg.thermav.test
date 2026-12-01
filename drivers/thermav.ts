@@ -130,6 +130,45 @@ protected debug(...args: any[]): void {
 	private isValid(m?: Measurement): m is Measurement {
 		return !!m;
 	}
+
+	/**
+	 * Data for the dashboard widget (widgets/thermav): values come from the capabilities, the status flags from the
+	 * registers of the last successful poll. A value is null when it is unknown (no recent poll, register not readable,
+	 * capability not present), the widget leaves such a value or status out.
+	 */
+	getWidgetState(): Record<string, unknown> {
+		const maxAge = Math.max(Number(this.getSetting('pollinginterval')) || 30, 5) * 3 * 1000;
+		const fresh = !!this.snapshot && Date.now() - this.snapshotTime <= maxAge;
+		const flag = (key: string): boolean | null => {
+			const measurement = fresh ? this.snapshot![key] : undefined;
+			return this.isValid(measurement) ? Number(measurement.value) === 1 : null;
+		};
+		const capability = (capabilityId: string): any =>
+			this.hasCapability(capabilityId) ? (this.getCapabilityValue(capabilityId) ?? null) : null;
+
+		const backupHeater1 = flag('statusbackupheater1');
+		const backupHeater2 = flag('statusbackupheater2');
+		return {
+			name: this.getName(),
+			available: this.getAvailable() && fresh,
+			roomTemperature: capability('measure_temperature'),
+			targetTemperature: capability('target_temperature'),
+			outsideTemperature: capability('measure_temperature.tempoutdoor'),
+			waterIn: capability('measure_temperature.tempwaterinlet'),
+			waterOut: capability('measure_temperature.tempwateroutlet'),
+			dhwTemperature: capability('measure_temperature.dhwtank'),     // null while DHW is not enabled
+			thermostatMode: capability('thermostat_mode'),                 // 'off' | 'heat' | 'cool' | 'auto'
+			operationCycle: capability('operational_state'),               // '0' standby, '1' cooling, '2' heating
+			error: capability('alarm_generic') === true ? String(capability('thermav_error') ?? '') : null,
+			compressor: flag('statuscompressor'),
+			waterPump: flag('statuswaterpump'),
+			silentMode: flag('statussilentmode'),
+			defrost: flag('statusdefrost'),
+			backupHeater: backupHeater1 === null && backupHeater2 === null ? null : !!(backupHeater1 || backupHeater2),
+			dhwHeating: capability('onoff.dhwheating'),
+			dhwDisinfection: capability('onoff.dhwdesinfection'),
+		};
+	}
 // -----------------------------------------------------------------------------------------
 
 	/**

@@ -17,6 +17,21 @@
     "BatteryStandby": "Battery Standby",
     "Charge": "Battery Charging",
     "Discharge": "Battery Discharging",
-    "NA": "Information Not Available"
+    "NA": "Information Not Available",
+    "widget": {
+      "outside": "Outside",
+      "waterInOut": "Water in / out",
+      "dhw": "DHW",
+      "noData": "No data from heat pump",
+      "defrosting": "Defrosting",
+      "heatPumpOff": "Heat pump off",
+      "silentMode": "Silent mode",
+      "cooling": "Cooling",
+      "waterPump": "Water pump running",
+      "compressor": "Compressor running",
+      "dhwHeating": "DHW heating",
+      "dhwDisinfection": "DHW disinfection",
+      "backupHeater": "Backup heater"
+    }
   }
   

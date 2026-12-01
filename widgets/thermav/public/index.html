@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+
+    /* Everything is sized in cqw (1% of the widget width), so the widget scales with the dashboard tile. */
+    .widget { position: relative; width: 100%; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; border-radius: 4cqw;
+              color: #f2f5fa; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+              background: linear-gradient(160deg, #101a2e 0%, #16223a 55%, #101a2e 100%); }
+    .widget svg.house { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .abs { position: absolute; }
+    [hidden] { display: none !important; }
+
+    .big   { font-size: 8cqw; font-weight: 600; line-height: 1; letter-spacing: -.01em; }
+    .mid   { font-size: 6cqw; font-weight: 600; line-height: 1; }
+    .small { font-size: 2.3cqw; color: #9fb0c8; line-height: 1.2; }
+    .icon  { width: 7cqw; height: 7cqw; stroke: #f2f5fa; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    .name { left: 4cqw; top: 3.5cqw; font-size: 2.2cqw; color: #9fb0c8; }
+    .room { left: 9cqw; top: 9cqw; width: 32cqw; }
+    .room .row { display: flex; align-items: center; gap: 1.6cqw; }
+    .room .row + .row { margin-top: 2cqw; }
+    .water { left: 4cqw; bottom: 5cqw; display: flex; flex-direction: column; gap: 2cqw; }
+    .water .values { margin-top: 1cqw; font-size: 5.2cqw; }
+    .outside { right: 4.5cqw; top: 5cqw; text-align: right; }
+    .outside .row { display: flex; align-items: center; justify-content: flex-end; gap: 1cqw; }
+
+    .chips { right: 4cqw; top: 21cqw; bottom: 2cqw; width: 30cqw; overflow: hidden; display: flex; flex-direction: column; align-items: flex-end; gap: .9cqw; }
+    .chip { display: inline-flex; align-items: center; gap: .9cqw; padding: .7cqw 1.7cqw; border-radius: 99px; background: rgba(255,255,255,.10);
+            font-size: 2.1cqw; line-height: 1.15; max-width: 100%; text-align: right; border-radius: 2.2cqw; flex: none; }
+    .chip i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: #46d19a; display: inline-block; flex: none; }
+    .chip.warn i { background: #ffb54a; }
+    .chip.accent i { background: #5fb0ff; }
+    .chip.off { opacity: .5; }
+    .chip.off i { background: #9fb0c8; }
+    .dim { filter: saturate(.25) brightness(.62); }
+
+    /* The blades are drawn around (0,0) and the wrapper moves (0,0) to the centre of the fan, so the rotation is exactly centred. */
+    .fan { transform-origin: 0 0; animation: spin 1s linear infinite; }
+    .fan.fast { animation-duration: .7s; }    /* silent mode off */
+    .fan.slow { animation-duration: 2.6s; }   /* silent mode on */
+    .fan.stopped { animation: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .fan { animation: none; } }
+  </style>
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <path id="blade" d="M-1.2,-3.8 C-3,-9 -1,-14 3.5,-16.6 C6.5,-17 8.2,-15.8 8.6,-14 C7.2,-9.5 4.2,-5.5 1.4,-3.4 Z"/>
+      <g id="fanblades">
+        <use href="#blade"/>
+        <use href="#blade" transform="rotate(72)"/>
+        <use href="#blade" transform="rotate(144)"/>
+        <use href="#blade" transform="rotate(216)"/>
+        <use href="#blade" transform="rotate(288)"/>
+        <circle r="3.6"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="widget">
+    <div class="abs name" id="name"></div>
+
+    <!-- house: lighter area under the roof and above the floor line, wall, line to the heat pump, roof with a small overhang -->
+    <svg class="house" viewBox="0 0 160 90" aria-hidden="true">
+      <polygon points="0,0 62,0 100,43 100,90 0,90" fill="#24365a" opacity=".55"/>
+      <polyline points="62,0 104,47.5" fill="none" stroke="#0b1220" stroke-width="3" stroke-linecap="butt" opacity=".7"/>
+      <polyline points="0,43 100,43 100,70 95.2,70" fill="none" stroke="#8fa4c8" stroke-width="2" vector-effect="non-scaling-stroke" shape-rendering="crispEdges" stroke-linejoin="miter" stroke-linecap="square"/>
+    </svg>
+
+    <!-- sofa and lamp -->
+    <svg class="abs" style="left:36cqw; top:19cqw; width:11cqw; height:8.1cqw" viewBox="0 0 90 66" fill="none" stroke="#9fb0c8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 34c0-8 4-12 12-12h46c8 0 12 4 12 12v14H10z"/><path d="M4 38c0-5 4-7 8-7s8 2 8 7v12H4zM70 38c0-5 4-7 8-7s8 2 8 7v12H70z"/><path d="M18 56v6M72 56v6"/>
+    </svg>
+    <svg class="abs" style="left:48.5cqw; top:17cqw; width:3.3cqw; height:10cqw" viewBox="0 0 30 90" fill="none" stroke="#9fb0c8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 6h18l5 18H1z"/><path d="M15 24v58M6 84h18"/>
+    </svg>
+
+    <!-- room temperature and set temperature -->
+    <div class="abs room">
+      <div class="row">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M12 8v7"/><circle cx="12" cy="16.5" r="1.5"/></svg>
+        <span class="big" id="room">–</span>
+      </div>
+      <div class="row">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="13" height="18" rx="3"/><path d="M9.5 8c2 2.4 3 3.6 3 5.2a3 3 0 0 1-6 0C6.5 11.6 7.5 10.4 9.5 8z"/><path d="M16 17h6M19.5 14.5L22 17l-2.5 2.5"/></svg>
+        <span class="mid" id="target">–</span>
+      </div>
+    </div>
+
+    <!-- DHW (only while DHW is enabled) and water in / out -->
+    <div class="abs water">
+      <div id="dhwBlock" hidden><div class="small" id="dhwLabel"></div><div class="mid" id="dhw">–</div></div>
+      <div><div class="small" id="waterLabel"></div><div class="values mid" id="water">–</div></div>
+    </div>
+
+    <!-- DHW tank (left of the heat pump, only while DHW is enabled) and the heat pump -->
+    <div class="abs" id="tank" hidden style="left:38cqw; bottom:3cqw; width:7.5cqw; height:15cqw">
+      <svg viewBox="0 0 50 90" width="100%" height="100%" aria-hidden="true">
+        <rect x="3" y="4" width="44" height="82" rx="20" fill="#e9eef7"/>
+        <path d="M3 28h44" stroke="#2b6fb5" stroke-width="2" fill="none"/>
+        <path d="M25 40c6 8 9 12 9 17a9 9 0 0 1-18 0c0-5 3-9 9-17z" fill="#2b6fb5"/>
+      </svg>
+    </div>
+    <div class="abs" id="unit" style="left:47cqw; bottom:3cqw; width:12.5cqw; height:18cqw">
+      <svg viewBox="0 0 70 90" width="100%" height="100%" aria-hidden="true">
+        <rect x="4" y="4" width="62" height="82" rx="6" fill="#e9eef7"/>
+        <circle cx="35" cy="28" r="18" fill="#2b6fb5"/>
+        <circle cx="35" cy="64" r="18" fill="#2b6fb5"/>
+        <g transform="translate(35 28)" fill="#e9eef7"><g class="fan stopped"><use href="#fanblades"/></g></g>
+        <g transform="translate(35 64)" fill="#e9eef7"><g class="fan stopped"><use href="#fanblades"/></g></g>
+      </svg>
+    </div>
+
+    <!-- outside temperature -->
+    <div class="abs outside">
+      <div class="row">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/></svg>
+        <span class="big" id="outside">–</span>
+      </div>
+      <div class="small" id="outsideLabel"></div>
+    </div>
+
+    <!-- status messages -->
+    <div class="abs chips" id="chips"></div>
+  </div>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      Homey.ready();
+
+      const REFRESH_MS = 5000;
+      const settings = Homey.getSettings() || {};
+      const deviceId = settings.device && settings.device.id;     // empty: the first heat pump
+      const element = (id) => document.getElementById(id);
+
+      element('outsideLabel').textContent = Homey.__('widget.outside');
+      element('waterLabel').textContent = Homey.__('widget.waterInOut');
+      element('dhwLabel').textContent = Homey.__('widget.dhw');
+
+      // one decimal ("18.0"); a missing value shows as a dash
+      const decimal = (value) => (typeof value === 'number' && isFinite(value) ? value.toFixed(1) : '–');
+      // the set temperature as whole degrees when it is one ("19"), else with one decimal ("19.5")
+      const setpoint = (value) => (typeof value !== 'number' || !isFinite(value) ? '–' : Number.isInteger(value) ? String(value) : value.toFixed(1));
+
+      function render(state) {
+        const off = state.thermostatMode === 'off';
+        element('name').textContent = state.name || '';
+        element('room').textContent = decimal(state.roomTemperature) + '°';
+        element('target').textContent = setpoint(state.targetTemperature) + '°';
+        element('outside').textContent = decimal(state.outsideTemperature) + '°';
+        element('water').textContent = decimal(state.waterIn) + '° / ' + decimal(state.waterOut) + '°';
+
+        const hasDhw = typeof state.dhwTemperature === 'number';
+        element('dhwBlock').hidden = !hasDhw;
+        element('tank').hidden = !hasDhw;
+        if (hasDhw) element('dhw').textContent = decimal(state.dhwTemperature) + '°';
+
+        // fans: still when the compressor is not running, slow in silent mode, faster otherwise
+        const fanClass = state.compressor !== true || off ? 'stopped' : state.silentMode === true ? 'slow' : 'fast';
+        document.querySelectorAll('#unit .fan').forEach((fan) => { fan.setAttribute('class', 'fan ' + fanClass); });
+        element('unit').classList.toggle('dim', off);
+        element('tank').classList.toggle('dim', off);
+
+        // status messages; the water pump is separate from the heat pump (it can run while the heat pump is off)
+        const chips = [];
+        if (!state.available) {
+          chips.push({ text: Homey.__('widget.noData'), kind: 'warn' });
+        } else {
+          if (state.error) chips.push({ text: state.error, kind: 'warn' });
+          if (state.defrost === true) chips.push({ text: Homey.__('widget.defrosting'), kind: 'warn' });
+          if (off) chips.push({ text: Homey.__('widget.heatPumpOff'), kind: 'off' });
+          if (state.silentMode === true) chips.push({ text: Homey.__('widget.silentMode'), kind: 'accent' });
+          if (state.operationCycle === '1' && !off) chips.push({ text: Homey.__('widget.cooling'), kind: 'accent' });
+          if (state.waterPump === true) chips.push({ text: Homey.__('widget.waterPump'), kind: '' });
+          if (state.compressor === true) chips.push({ text: Homey.__('widget.compressor'), kind: '' });
+          if (state.dhwHeating === true) chips.push({ text: Homey.__('widget.dhwHeating'), kind: '' });
+          if (state.dhwDisinfection === true) chips.push({ text: Homey.__('widget.dhwDisinfection'), kind: 'warn' });
+          if (state.backupHeater === true) chips.push({ text: Homey.__('widget.backupHeater'), kind: 'warn' });
+        }
+        const container = element('chips');
+        container.textContent = '';
+        for (const chip of chips) {
+          const span = document.createElement('span');
+          span.className = 'chip ' + chip.kind;
+          span.appendChild(document.createElement('i'));
+          span.appendChild(document.createTextNode(chip.text));
+          container.appendChild(span);
+        }
+      }
+
+      async function refresh() {
+        try {
+          const path = '/state' + (deviceId ? '?deviceId=' + encodeURIComponent(deviceId) : '');
+          render(await Homey.api('GET', path, {}));
+        } catch (err) {
+          console.error(err);
+          render({ available: false });
+        }
+      }
+
+      refresh();
+      setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
+    }
+  </script>
+</body>
+</html>

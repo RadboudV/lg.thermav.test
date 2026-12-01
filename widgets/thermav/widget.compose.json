@@ -1,0 +1,28 @@
+{
+  "name": {
+    "en": "LG Therma V",
+    "nl": "LG Therma V"
+  },
+  "height": "56.25%",
+  "transparent": true,
+  "settings": [
+    {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Heat pump",
+        "nl": "Warmtepomp"
+      },
+      "hint": {
+        "en": "Only needed when you added more than one heat pump. Empty = the first heat pump.",
+        "nl": "Alleen nodig als je meer dan één warmtepomp hebt toegevoegd. Leeg = de eerste warmtepomp."
+      }
+    }
+  ],
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/state"
+    }
+  }
+}
